@@ -1,0 +1,39 @@
+
+{
+  "name": "noobnote",
+  "version": "1.0.0",
+  "description": "Logiciel NoobNote",
+  "main": "electron.cjs",
+  "author": "NoobNote",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "fr.noobnote.app",
+    "productName": "NoobNote",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "styles.css",
+      "electron.cjs",
+      "image.*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
