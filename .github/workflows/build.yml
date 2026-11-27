@@ -1,0 +1,33 @@
+
+name: Creer NoobNote Setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Recuperer les fichiers
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer les dependances
+        run: npm install
+
+      - name: Creer le fichier EXE
+        run: npm run dist
+
+      - name: Recuperer NoobNote Setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoobNote-Setup
+          path: dist/*.exe
