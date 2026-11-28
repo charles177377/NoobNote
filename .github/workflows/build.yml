@@ -12,29 +12,31 @@ permissions:
 
 jobs:
   build:
-    name: Compiler NoobNote pour Windows
+    name: Compiler Administration NoobNote 2027
     runs-on: windows-latest
 
     steps:
+      # 1. Recuperer le projet
       - name: Recuperer les fichiers
         uses: actions/checkout@v4
 
+      # 2. Installer Node.js
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Installer les dependances
-        run: npm install
-
+      # 3. Verifier les fichiers
       - name: Verifier les fichiers du projet
         shell: pwsh
         run: |
           $files = @(
             "index.html",
             "main.js",
-            "styles.css",
-            "electron.cjs"
+            "style.css",
+            "electron.cjs",
+            "package.json",
+            "icon.ico"
           )
 
           foreach ($file in $files) {
@@ -42,27 +44,39 @@ jobs:
               Write-Error "Fichier manquant : $file"
               exit 1
             }
-            Write-Host "Fichier trouve : $file"
+
+            Write-Host "OK : $file"
           }
 
-      - name: Creer le fichier EXE
+      # 4. Installer les dependances
+      - name: Installer les dependances
+        run: npm install
+
+      # 5. Verifier la configuration
+      - name: Verifier package.json
+        run: npm run
+
+      # 6. Creer le logiciel Windows
+      - name: Compiler le fichier EXE
         run: npm run dist
 
+      # 7. Verifier le fichier EXE
       - name: Verifier le resultat
         shell: pwsh
         run: |
           $exe = Get-ChildItem "dist" -Filter "*.exe" -Recurse
 
           if (!$exe) {
-            Write-Error "Aucun fichier EXE genere."
+            Write-Error "Aucun installateur EXE n'a ete genere."
             exit 1
           }
 
           $exe | ForEach-Object {
-            Write-Host "EXE genere : $($_.FullName)"
+            Write-Host "Installateur genere : $($_.FullName)"
           }
 
-      - name: Telecharger le logiciel
+      # 8. Mettre le logiciel en telechargement
+      - name: Publier le fichier installateur
         uses: actions/upload-artifact@v4
         with:
           name: Administration-serveur-NoobNote-2027
