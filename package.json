@@ -1,39 +1,39 @@
 
 {
-  "name": "noobnote",
+  "name": "administration-serveur-noobnote",
   "version": "1.0.0",
-  "description": "Logiciel NoobNote",
+  "description": "Administration serveur NoobNote 2027",
   "main": "electron.cjs",
   "author": "NoobNote",
   "scripts": {
     "start": "electron .",
-"dist": "electron-builder --win nsis --publish never"
+    "dist": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^39.0.0",
     "electron-builder": "^26.0.0"
   },
   "build": {
-    "appId": "fr.noobnote.app",
-    "productName": "NoobNote",
+    "appId": "fr.noobnote.administration",
+    "productName": "Administration serveur NoobNote 2027",
     "directories": {
       "output": "dist"
     },
-    "files": [
-      "index.html",
-      "main.js",
-      "styles.css",
-      "electron.cjs",
-      "image.*"
-    ],
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "shortcutName": "Administration serveur NoobNote 2027",
+      "artifactName": "Administration-serveur-NoobNote-2027-Setup.exe"
     }
   }
 }
