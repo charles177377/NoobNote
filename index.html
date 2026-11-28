@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration serveur — NoobNote</title>
+<style>
+:root{--green:#16834a;--green2:#20a45e;--pale:#eaf7ef;--ink:#17231c;--muted:#718078;--line:#e4ece7;--bg:#f4f8f5;--white:#fff;--shadow:0 12px 35px rgba(27,65,43,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,68px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:-.4px}.brandmark{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#24a760,#08733b);display:grid;place-items:center;box-shadow:0 5px 13px #16834a33}.brandmark svg{width:25px;height:25px}
+.header-tag{color:var(--green);font-size:12px;font-weight:750;background:var(--pale);padding:7px 11px;border-radius:20px}
+main{max-width:1060px;margin:0 auto;padding:52px 22px 80px}
+.eyebrow{color:var(--green);font-size:12px;text-transform:uppercase;letter-spacing:1.6px;font-weight:800;margin-bottom:8px}
+h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.3px;margin:0 0 8px} .intro{color:var(--muted);margin:0;max-width:650px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:32px 0 17px}.toolbar h2{font-size:17px;margin:0}.count{color:var(--muted);font-size:13px;margin-left:7px;font-weight:500}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:11px 16px;font-weight:700;transition:.16s}
+.primary{background:var(--green);color:white;box-shadow:0 5px 13px #16834a2b}.primary:hover{background:#0e713e;transform:translateY(-1px)}
+.secondary{background:#edf4ef;color:#28583b}.secondary:hover{background:#e1eee5}.danger{background:#fff0ef;color:#b43b32}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.server-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;text-align:left;width:100%;box-shadow:0 3px 12px #163c2410;display:flex;align-items:center;gap:15px;color:inherit}
+.server-card:hover{border-color:#9bd3af;box-shadow:var(--shadow);transform:translateY(-2px)}
+.server-icon{width:57px;height:57px;flex:none;border-radius:16px;background:linear-gradient(145deg,#e6f8ec,#d2f0dd);display:grid;place-items:center}
+.server-icon svg{width:35px;height:35px;stroke:#16834a}
+.server-name{font-weight:800;font-size:16px;display:block;margin-bottom:4px}.server-meta{font-size:12px;color:var(--muted);display:block;overflow-wrap:anywhere}
+.server-state{margin-left:auto;color:var(--green);font-size:11px;font-weight:800;white-space:nowrap}
+.empty{background:white;border:1px dashed #cbd9cf;border-radius:17px;padding:38px;text-align:center;color:var(--muted)}.empty svg{width:43px;height:43px;stroke:#76b78c;margin-bottom:9px}
+.hidden{display:none!important}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,34px);box-shadow:var(--shadow);margin-top:27px}
+.back{background:transparent;color:var(--muted);padding:7px 0;margin-bottom:18px}.back:hover{color:var(--green)}
+.detail-head{display:flex;align-items:center;gap:17px;margin-bottom:25px}.detail-head .server-icon{width:68px;height:68px}.detail-head h2{font-size:25px;margin:0 0 3px}.detail-head p{margin:0;color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{background:#f8fbf9;border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0}
+.field label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;margin-bottom:5px}
+.field div{font-weight:700;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;padding-top:21px;border-top:1px solid var(--line)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid label{font-size:12px;font-weight:750;color:#526259;display:block;margin-bottom:6px}
+input{width:100%;padding:12px 13px;border:1px solid #dce6df;border-radius:10px;font:inherit;outline:none;background:white}
+input:focus{border-color:#55ae75;box-shadow:0 0 0 3px #16834a18}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.note{font-size:12px;color:var(--muted);margin-top:17px}
+@media(max-width:600px){header{padding:0 16px}.header-tag{display:none}main{padding-top:35px}.toolbar{align-items:flex-start;flex-direction:column}.fields,.form-grid{grid-template-columns:1fr}.server-state{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="brandmark"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="22" height="8" rx="2"/><rect x="5" y="14" width="22" height="8" rx="2"/><path d="M9 8h.1M9 18h.1M5 25h22"/></svg></span>NoobNote <span style="font-weight:500;color:#718078">/ Administration serveur</span></div>
+ <span class="header-tag">ESPACE SERVEURS</span>
+</header>
+<main>
+ <section id="home">
+  <div class="eyebrow">Administration</div>
+  <h1>Vos serveurs</h1>
+  <p class="intro">Retrouvez vos serveurs enregistrés. Sélectionnez-en un pour consulter ses paramètres et exporter sa configuration.</p>
+  <div class="toolbar"><h2>Serveurs enregistrés <span class="count" id="count"></span></h2><button class="primary" id="addBtn">＋ Nouveau serveur</button></div>
+  <div class="grid" id="serverGrid"></div>
+  <div class="empty hidden" id="empty"><svg viewBox="0 0 48 48" fill="none" stroke-width="2"><rect x="8" y="5" width="32" height="11" rx="3"/><rect x="8" y="19" width="32" height="11" rx="3"/><rect x="8" y="33" width="32" height="10" rx="3"/><path d="M14 10h.1M14 24h.1M14 38h.1"/></svg><div><strong>Aucun serveur pour le moment</strong></div><div>Créez votre premier serveur avec le bouton « Nouveau serveur ».</div></div>
+ </section>
+
+ <section id="detail" class="hidden">
+  <button class="back" id="backBtn">← Retour aux serveurs</button>
+  <div class="panel">
+   <div class="detail-head"><div class="server-icon"><svg viewBox="0 0 40 40" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="30" height="9" rx="2"/><rect x="5" y="16" width="30" height="9" rx="2"/><rect x="5" y="28" width="30" height="8" rx="2"/><path d="M11 8.5h.1M11 20.5h.1M11 32h.1M17 8.5h12M17 20.5h12M17 32h12"/></svg></div><div><h2 id="detailName"></h2><p>Informations du serveur</p></div></div>
+   <div class="fields">
+    <div class="field"><label>Nom du serveur</label><div id="dName"></div></div>
+    <div class="field"><label>Adresse IP</label><div id="dIp"></div></div>
+    <div class="field"><label>Nom du réseau</label><div id="dNetwork"></div></div>
+    <div class="field"><label>Port</label><div id="dPort"></div></div>
+   </div>
+   <div class="actions"><button class="primary" id="exportBtn">↓ Exporter le serveur (.noob)</button><button class="secondary" id="editBtn">Modifier</button><button class="danger" id="deleteBtn">Supprimer le serveur</button></div>
+   <p class="note">Le fichier .noob contient les informations de ce serveur. Vous pourrez le conserver ou le réimporter dans NoobNote.</p>
+  </div>
+ </section>
+
+ <section id="editor" class="hidden">
+  <button class="back" id="cancelBtn">← Retour aux serveurs</button>
+  <div class="panel">
+   <div class="eyebrow">Configuration</div><h2 id="editorTitle" style="margin:0 0 7px">Nouveau serveur</h2><p class="intro" style="margin-bottom:22px">Renseignez les informations permettant d'identifier votre serveur.</p>
+   <form id="serverForm">
+    <div class="form-grid">
+     <div><label for="name">Nom du serveur</label><input id="name" required placeholder="Ex. Serveur du collège"></div>
+     <div><label for="ip">Adresse IP du serveur</label><input id="ip" required placeholder="Ex. 192.168.1.10"></div>
+     <div><label for="network">Nom du réseau</label><input id="network" placeholder="Ex. Réseau établissement"></div>
+     <div><label for="port">Port</label><input id="port" required inputmode="numeric" placeholder="Ex. 8080"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="secondary" id="cancelForm">Annuler</button><button class="primary" type="submit">Enregistrer le serveur</button></div>
+   </form>
+  </div>
+ </section>
+</main>
+<script>
+(()=> {
+ const KEY='noobnote.serverCreator.servers.v1';
+ let servers=[], selected=null, editing=null;
+ const $=id=>document.getElementById(id);
+ const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const icon=`<svg viewBox="0 0 40 40" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="30" height="9" rx="2"/><rect x="5" y="16" width="30" height="9" rx="2"/><rect x="5" y="28" width="30" height="8" rx="2"/><path d="M11 8.5h.1M11 20.5h.1M11 32h.1M17 8.5h12M17 20.5h12M17 32h12"/></svg>`;
+ function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');servers=Array.isArray(v)?v:[]}catch{servers=[]}}
+ function save(){localStorage.setItem(KEY,JSON.stringify(servers))}
+ function show(which){['home','detail','editor'].forEach(id=>$(id).classList.toggle('hidden',id!==which))}
+ function render(){
+  $('count').textContent=`(${servers.length})`;
+  $('serverGrid').innerHTML=servers.map(s=>`<button class="server-card" data-id="${escapeHtml(s.id)}"><span class="server-icon">${icon}</span><span style="min-width:0"><span class="server-name">${escapeHtml(s.name)}</span><span class="server-meta">${escapeHtml(s.ip)} · Port ${escapeHtml(s.port)}</span></span><span class="server-state">ENREGISTRÉ</span></button>`).join('');
+  $('empty').classList.toggle('hidden',servers.length!==0);
+  document.querySelectorAll('.server-card').forEach(b=>b.addEventListener('click',()=>openDetail(b.dataset.id)));
+ }
+ function openDetail(id){selected=servers.find(s=>s.id===id);if(!selected)return;
+  $('detailName').textContent=selected.name;$('dName').textContent=selected.name;$('dIp').textContent=selected.ip;$('dNetwork').textContent=selected.network||'Non renseigné';$('dPort').textContent=selected.port;show('detail');
+ }
+ function openEditor(s=null){editing=s?.id||null;$('editorTitle').textContent=s?'Modifier le serveur':'Nouveau serveur';$('name').value=s?.name||'';$('ip').value=s?.ip||'';$('network').value=s?.network||'';$('port').value=s?.port||'';show('editor')}
+ function exportServer(){
+  if(!selected)return;
+  const payload={format:'NoobNote Server',version:1,exportedAt:new Date().toISOString(),server:{name:selected.name,ip:selected.ip,network:selected.network||'',port:String(selected.port)}};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/x-noobnote+json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(selected.name||'serveur').trim().replace(/[^a-z0-9_-]+/gi,'-')+'.noob';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ }
+ $('addBtn').onclick=()=>openEditor();$('backBtn').onclick=()=>show('home');$('cancelBtn').onclick=()=>show('home');$('cancelForm').onclick=()=>show('home');
+ $('editBtn').onclick=()=>openEditor(selected);
+ $('exportBtn').onclick=exportServer;
+ $('deleteBtn').onclick=()=>{if(!selected||!confirm(`Supprimer le serveur « ${selected.name} » ?`))return;servers=servers.filter(s=>s.id!==selected.id);save();selected=null;render();show('home')};
+ $('serverForm').onsubmit=e=>{e.preventDefault();const record={id:editing||('srv-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),name:$('name').value.trim(),ip:$('ip').value.trim(),network:$('network').value.trim(),port:$('port').value.trim()};
+  if(editing){const i=servers.findIndex(s=>s.id===editing);if(i>=0)servers[i]={...servers[i],...record}}else servers.push(record);
+  save();render();const saved=servers.find(s=>s.id===record.id);openDetail(saved.id);
+ };
+ load();render();show('home');
+})();
+</script>
+</body></html>
