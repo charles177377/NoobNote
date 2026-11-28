@@ -7,8 +7,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Compiler NoobNote pour Windows
     runs-on: windows-latest
 
     steps:
@@ -19,15 +23,50 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Installer les dependances
         run: npm install
 
+      - name: Verifier les fichiers du projet
+        shell: pwsh
+        run: |
+          $files = @(
+            "index.html",
+            "main.js",
+            "styles.css",
+            "electron.cjs"
+          )
+
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) {
+              Write-Error "Fichier manquant : $file"
+              exit 1
+            }
+            Write-Host "Fichier trouve : $file"
+          }
+
       - name: Creer le fichier EXE
         run: npm run dist
 
-      - name: Recuperer NoobNote Setup
+      - name: Verifier le resultat
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "dist" -Filter "*.exe" -Recurse
+
+          if (!$exe) {
+            Write-Error "Aucun fichier EXE genere."
+            exit 1
+          }
+
+          $exe | ForEach-Object {
+            Write-Host "EXE genere : $($_.FullName)"
+          }
+
+      - name: Telecharger le logiciel
         uses: actions/upload-artifact@v4
         with:
-          name: NoobNote-Setup
+          name: Administration-serveur-NoobNote-2027
           path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
