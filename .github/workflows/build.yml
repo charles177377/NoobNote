@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
 
-      # 3. Verifier les fichiers
+      # 3. Verifier les fichiers du projet
       - name: Verifier les fichiers du projet
         shell: pwsh
         run: |
@@ -48,19 +48,94 @@ jobs:
             Write-Host "OK : $file"
           }
 
-      # 4. Installer les dependances
+      # 4. Detecter les images du projet
+      - name: Rechercher les images NoobNote
+        shell: pwsh
+        run: |
+          $extensions = @(
+            "*.png",
+            "*.jpg",
+            "*.jpeg",
+            "*.svg",
+            "*.webp",
+            "*.gif",
+            "*.ico"
+          )
+
+          $images = Get-ChildItem -Path "." -Recurse -File |
+            Where-Object {
+              $_.FullName -notmatch "\\node_modules\\" -and
+              $_.FullName -notmatch "\\.git\\"
+            } |
+            Where-Object {
+              $extensions -contains ("*" + $_.Extension.ToLower())
+            }
+
+          if (!$images) {
+            Write-Error "Aucune image trouvee dans le projet."
+            exit 1
+          }
+
+          Write-Host "Images trouvees :"
+
+          foreach ($image in $images) {
+            Write-Host "OK : $($image.FullName)"
+          }
+
+      # 5. Ajouter les images a la configuration Electron
+      - name: Inclure les images dans le logiciel
+        shell: pwsh
+        run: |
+          $package = Get-Content "package.json" -Raw |
+            ConvertFrom-Json
+
+          if ($null -ne $package.build -and
+              $null -ne $package.build.files) {
+
+            $imagePatterns = @(
+              "**/*.png",
+              "**/*.jpg",
+              "**/*.jpeg",
+              "**/*.svg",
+              "**/*.webp",
+              "**/*.gif",
+              "**/*.ico"
+            )
+
+            $currentFiles = @($package.build.files)
+
+            foreach ($pattern in $imagePatterns) {
+              if ($currentFiles -notcontains $pattern) {
+                $currentFiles += $pattern
+              }
+            }
+
+            $package.build.files = $currentFiles
+
+            $package |
+              ConvertTo-Json -Depth 100 |
+              Set-Content "package.json" -Encoding UTF8
+
+            Write-Host "Images ajoutees a la configuration Electron."
+          }
+          else {
+            Write-Host "Pas de liste de fichiers personnalisee."
+            Write-Host "Electron utilisera sa configuration par defaut."
+          }
+
+      # 6. Installer les dependances
       - name: Installer les dependances
         run: npm install
 
-      # 5. Verifier la configuration
+      # 7. Verifier la configuration
       - name: Verifier package.json
         run: npm run
 
-      # 6. Creer le logiciel Windows
+      # 8. Creer le logiciel Windows
       - name: Compiler le fichier EXE
         run: npm run dist
 
-      # 7. Verifier le fichier EXE
+      # 9. Verifier le resultat
       - name: Verifier le resultat
         shell: pwsh
         run: |
@@ -75,7 +150,7 @@ jobs:
             Write-Host "Installateur genere : $($_.FullName)"
           }
 
-      # 8. Mettre le logiciel en telechargement
+      # 10. Publier le fichier installateur
       - name: Publier le fichier installateur
         uses: actions/upload-artifact@v4
         with:
